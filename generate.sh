@@ -1,7 +1,13 @@
 #!/bin/sh
 set -eu
 
-KRATOS_TP="$(go list -m -f '{{.Dir}}' github.com/go-kratos/kratos/v2)/third_party"
+go mod download
+KRATOS_DIR="$(go list -m -f '{{.Dir}}' github.com/go-kratos/kratos/v2)"
+if [ -z "$KRATOS_DIR" ] || [ ! -d "$KRATOS_DIR/third_party" ]; then
+  echo "ERROR: could not locate kratos third_party directory" >&2
+  exit 1
+fi
+KRATOS_TP="$KRATOS_DIR/third_party"
 PROTOC_INC="${PROTOC_INC:-$HOME/.local/protoc/include}"
 
 # Clean generated Go outputs before regenerating so removed protos never leave stale files.
